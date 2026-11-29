@@ -23,6 +23,7 @@ import StarRating from "../../components/common/StarRating";
 import ReviewCard from "../../components/reviews/ReviewCard";
 import Loader from "../../components/common/Loader";
 import ErrorMessage from "../../components/common/ErrorMessage";
+import WhatsAppPurchaseButton from "../../components/common/WhatsAppPurchaseButton";
 import Button from "../../components/common/Button";
 
 export default function PerfumeDetailPage() {
@@ -328,6 +329,7 @@ export default function PerfumeDetailPage() {
             </div>
 
             <div className="detail-actions">
+              <WhatsAppPurchaseButton perfumeName={perfume.name} className="btn-lg" />
               <Button
                 variant={isFav ? "primary" : "outline"}
                 size="lg"

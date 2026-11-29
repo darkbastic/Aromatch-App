@@ -4,6 +4,7 @@ import { Heart, Sparkles, Star } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
 import { useFavorites } from "../../hooks/useFavorites";
 import { getPerfumeFallbackImage } from "../../utils/helpers";
+import WhatsAppPurchaseButton from "../common/WhatsAppPurchaseButton";
 
 export default function PerfumeCard({ perfume, matchBadge = null, onRemovedFavorite }) {
   const { isAuthenticated } = useAuth();
@@ -106,6 +107,7 @@ export default function PerfumeCard({ perfume, matchBadge = null, onRemovedFavor
         </div>
 
         <div className="perfume-card-footer">
+          <WhatsAppPurchaseButton perfumeName={perfume.name} />
           <Link to={`/perfume/${perfume.id}`} className="btn btn-outline btn-sm btn-full">
             Explorar fragancia
           </Link>
