@@ -2,11 +2,15 @@
 
 ## 1. Configuración Base para el Frontend (React)
 
-- **Base URL local del Backend:** `http://localhost:8000` (o `http://127.0.0.1:8000`)
-- **Panel de Administración (Django Admin):** `http://localhost:8000/admin/`
-- **Orígenes CORS permitidos (`CORS_ALLOWED_ORIGINS`):**
-  - `http://localhost:5173` (Vite React)
+- **Base URL local del Backend:** `http://localhost:8000/api` (o `http://127.0.0.1:8000/api`)
+- **Base URL en Producción (Render):** `https://aromatch-app.onrender.com/api`
+- **Panel de Administración nativo (Django Admin):** `/admin/`
+- **Panel de Administración SPA Aromatch:** `/admin` (integrado en React con validación de roles)
+- **Orígenes CORS permitidos (`CORS_ALLOWED_ORIGINS` y regexes):**
+  - `http://localhost:5173` (Vite React local)
   - `http://localhost:3000` (Create React App / Next.js)
+  - `https://.*\.vercel\.app` (Despliegues en Vercel)
+  - `https://.*\.onrender\.com` (Despliegues en Render)
 - **Cabeceras estándar para peticiones desde React:**
   ```javascript
   const headers = {
@@ -20,7 +24,7 @@
   ```json
   {
     "count": 25,
-    "next": "http://localhost:8000/api/catalog/perfumes/?page=2",
+    "next": "https://aromatch-app.onrender.com/api/catalog/perfumes/?page=2",
     "previous": null,
     "results": [ ... ]
   }
@@ -28,7 +32,7 @@
 
 ---
 
-## 2. Índice General de Endpoints (31 rutas activas)
+## 2. Índice General de Endpoints (33 rutas activas)
 
 | Módulo | Método | Endpoint | Permiso | Descripción |
 | :--- | :---: | :--- | :--- | :--- |
@@ -38,6 +42,9 @@
 | **Users** | `POST` | `/api/users/logout/` | `IsAuthenticated` | Cerrar sesión e invalidar `refresh` token en blacklist |
 | **Users** | `GET` | `/api/users/me/` | `IsAuthenticated` | Obtener perfil del usuario autenticado |
 | **Users** | `PUT` / `PATCH` | `/api/users/me/` | `IsAuthenticated` | Actualizar datos del perfil autenticado |
+| **Users** | `GET` | `/api/users/admin/stats/` | Admin (`is_staff`) | Métricas y estadísticas del panel administrativo |
+| **Users** | `GET` | `/api/users/admins/` | Superadmin (`is_superuser`) | Listar usuarios con rol administrativo (`is_staff=True`) |
+| **Users** | `POST` | `/api/users/admins/` | Superadmin (`is_superuser`) | Crear un nuevo usuario administrador |
 | **Catalog** | `GET` | `/api/catalog/brands/` | Público | Listar marcas (paginado, búsqueda y ordenamiento) |
 | **Catalog** | `POST` | `/api/catalog/brands/` | Admin (`is_staff`) | Crear una marca |
 | **Catalog** | `GET` | `/api/catalog/brands/{id}/` | Público | Obtener detalle de una marca |
