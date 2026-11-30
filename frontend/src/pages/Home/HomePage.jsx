@@ -14,6 +14,7 @@ import SearchBar from "../../components/perfumes/SearchBar";
 import PerfumeGrid from "../../components/perfumes/PerfumeGrid";
 import Loader from "../../components/common/Loader";
 import ErrorMessage from "../../components/common/ErrorMessage";
+import TikTokShowcase from "../../components/home/TikTokShowcase";
 
 export default function HomePage() {
   const navigate = useNavigate();
@@ -123,6 +124,9 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* SECCIÓN AUDIOVISUAL: TIKTOK VIDEOS */}
+      <TikTokShowcase />
 
       {/* SECCIÓN DE PERFUMES DESTACADOS */}
       <section className="section">

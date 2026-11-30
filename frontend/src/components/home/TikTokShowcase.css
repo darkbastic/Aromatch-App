@@ -1,0 +1,263 @@
+/* ==========================================================================
+   TIKTOK SHOWCASE — CARRUSEL AUDIOVISUAL RESPONSIVE AROMATCH
+   ========================================================================== */
+
+.tiktok-showcase-section {
+  padding: 3.5rem 0 4rem;
+  background: linear-gradient(180deg, #f8f6f2 0%, #f4efe6 100%);
+  border-top: 1px solid rgba(184, 155, 105, 0.2);
+  border-bottom: 1px solid rgba(184, 155, 105, 0.2);
+  position: relative;
+  overflow: hidden;
+}
+
+.tiktok-container {
+  position: relative;
+}
+
+/* Envoltorio del carrusel y botones de navegación */
+.tiktok-carousel-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+/* Track deslizable horizontalmente */
+.tiktok-showcase-track {
+  display: flex;
+  align-items: stretch;
+  gap: 1.5rem;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  padding: 1rem 0.5rem 1.5rem;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(184, 155, 105, 0.4) transparent;
+  width: 100%;
+  max-width: 980px;
+}
+
+/* Estilización elegante de la barra de scroll */
+.tiktok-showcase-track::-webkit-scrollbar {
+  height: 6px;
+}
+
+.tiktok-showcase-track::-webkit-scrollbar-track {
+  background: rgba(216, 204, 186, 0.25);
+  border-radius: 999px;
+}
+
+.tiktok-showcase-track::-webkit-scrollbar-thumb {
+  background: var(--color-gold, #b89b69);
+  border-radius: 999px;
+}
+
+/* Tarjeta individual con scroll-snap */
+.tiktok-card {
+  flex: 0 0 280px;
+  scroll-snap-align: center;
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border: 1px solid var(--color-beige-dark, #d8ccba);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(34, 34, 34, 0.06);
+  transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tiktok-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 32px rgba(184, 155, 105, 0.22);
+  border-color: var(--color-gold, #b89b69);
+}
+
+/* Cabecera sutil */
+.tiktok-card-header {
+  padding: 0.85rem 1rem 0.65rem;
+  border-bottom: 1px solid rgba(233, 225, 213, 0.5);
+}
+
+.tiktok-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.35rem;
+}
+
+.tiktok-tag {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-gold-dark, #9d804f);
+  background: rgba(184, 155, 105, 0.12);
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+
+.tiktok-icon-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #111111;
+  color: #ffffff;
+}
+
+.tiktok-card-title {
+  font-family: var(--font-sans, "Plus Jakarta Sans", sans-serif);
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--color-text, #222222);
+  line-height: 1.3;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Contenedor compacto del reproductor */
+.tiktok-player-wrapper {
+  position: relative;
+  width: 100%;
+  background: #000000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 0;
+}
+
+/* Tamaño de iframe reducido proporcionalmente */
+.tiktok-iframe {
+  display: block;
+  width: 280px;
+  height: 498px;
+  max-width: 100%;
+  border: none;
+  background-color: #000000;
+}
+
+/* Pie de tarjeta */
+.tiktok-card-body {
+  padding: 0.75rem 1rem 0.9rem;
+  background: #ffffff;
+  margin-top: auto;
+  border-top: 1px solid rgba(233, 225, 213, 0.5);
+}
+
+.tiktok-card-description {
+  font-size: 0.8rem;
+  color: var(--color-muted, #777777);
+  line-height: 1.45;
+  margin: 0;
+}
+
+/* Botones de navegación del carrusel */
+.tiktok-nav-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #ffffff;
+  color: var(--color-text, #222222);
+  border: 1px solid var(--color-beige-dark, #d8ccba);
+  box-shadow: 0 4px 12px rgba(34, 34, 34, 0.08);
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  flex-shrink: 0;
+  z-index: 5;
+}
+
+.tiktok-nav-btn:hover:not(:disabled) {
+  background: var(--color-gold, #b89b69);
+  color: #ffffff;
+  border-color: var(--color-gold, #b89b69);
+  transform: scale(1.08);
+}
+
+.tiktok-nav-btn:disabled,
+.tiktok-nav-btn.disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.tiktok-nav-btn.prev {
+  margin-right: 0.75rem;
+}
+
+.tiktok-nav-btn.next {
+  margin-left: 0.75rem;
+}
+
+/* Indicadores de puntos inferiores */
+.tiktok-dots-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin-top: 1.25rem;
+}
+
+.tiktok-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--color-beige-dark, #d8ccba);
+  border: none;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  padding: 0;
+}
+
+.tiktok-dot.active {
+  width: 24px;
+  border-radius: 999px;
+  background: var(--color-gold, #b89b69);
+}
+
+/* Adaptación en Pantallas Medianas y Móviles */
+@media (max-width: 992px) {
+  .tiktok-showcase-track {
+    justify-content: flex-start;
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .tiktok-showcase-section {
+    padding: 2.75rem 0 3.25rem;
+  }
+
+  /* En móviles ocultamos las flechas laterales para maximizar el área táctil de swipe */
+  .tiktok-nav-btn {
+    display: none;
+  }
+
+  .tiktok-showcase-track {
+    gap: 1rem;
+    padding: 0.5rem 1rem 1rem;
+    scroll-padding: 0 1rem;
+  }
+
+  .tiktok-card {
+    flex: 0 0 260px;
+    border-radius: 16px;
+  }
+
+  .tiktok-iframe {
+    width: 260px;
+    height: 462px;
+  }
+}
