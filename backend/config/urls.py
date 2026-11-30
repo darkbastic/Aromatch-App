@@ -11,4 +11,5 @@ urlpatterns = [
     path("api/favorites/", include("favorites.urls")),
     path("api/reviews/", include("reviews.urls")),
     path("api/recommendations/", include("recommendations.urls")),
+    path("api/chatbot/", include("chatbot.urls")),
 ]
