@@ -32,7 +32,7 @@
 
 ---
 
-## 2. Índice General de Endpoints (33 rutas activas)
+## 2. Índice General de Endpoints (34 rutas activas)
 
 | Módulo | Método | Endpoint | Permiso | Descripción |
 | :--- | :---: | :--- | :--- | :--- |
@@ -77,6 +77,7 @@
 | **Recommendations** | `GET` | `/api/recommendations/preferences/{id}/` | `IsAuthenticated` | Consultar el detalle de una preferencia propia por su ID |
 | **Recommendations** | `DELETE` | `/api/recommendations/preferences/{id}/` | `IsAuthenticated` | Eliminar una nota preferida por el ID de la preferencia |
 | **Recommendations** | `GET` | `/api/recommendations/` | `IsAuthenticated` | Obtener recomendaciones personalizadas basadas en notas |
+| **ChatBot** | `POST` | `/api/chatbot/` | Público (`AllowAny`) | Asesor AromaBot impulsado por Google Gemini AI (con memoria de chat) |
 
 ---
 
