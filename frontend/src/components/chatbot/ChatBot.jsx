@@ -1,11 +1,12 @@
 import { useState, useRef, useEffect } from "react";
-import { Sparkles, X, Send, MessageCircle } from "lucide-react";
+import { Sparkles, X, Send } from "lucide-react";
 import {
   INITIAL_MESSAGE,
   QUICK_ACTIONS,
   TOPIC_RESPONSES,
   getBotResponse,
 } from "./chatBotKnowledge";
+import { sendAromaBotMessage } from "../../services/chatbotService";
 import "./ChatBot.css";
 
 export default function ChatBot() {
@@ -20,6 +21,7 @@ export default function ChatBot() {
     },
   ]);
   const [inputMessage, setInputMessage] = useState("");
+  const [isTyping, setIsTyping] = useState(false);
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
 
@@ -28,7 +30,7 @@ export default function ChatBot() {
     return now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
   }
 
-  // Scroll automático hacia el final al haber nuevos mensajes
+  // Scroll automático hacia el final al haber nuevos mensajes o al escribir
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   };
@@ -38,11 +40,11 @@ export default function ChatBot() {
       scrollToBottom();
       inputRef.current?.focus();
     }
-  }, [messages, isOpen]);
+  }, [messages, isOpen, isTyping]);
 
-  const handleSendMessage = (textToSend) => {
+  const handleSendMessage = async (textToSend) => {
     const text = (textToSend || inputMessage).trim();
-    if (!text) return;
+    if (!text || isTyping) return;
 
     const userMsg = {
       id: Date.now() + "-user",
@@ -51,48 +53,48 @@ export default function ChatBot() {
       time: getCurrentTime(),
     };
 
-    setMessages((prev) => [...prev, userMsg]);
+    // Actualizar mensajes con el del usuario
+    const nextMessages = [...messages, userMsg];
+    setMessages(nextMessages);
     if (!textToSend) setInputMessage("");
+    setIsTyping(true);
 
-    // Respuesta del asistente con ligera pausa para naturalidad
-    setTimeout(() => {
-      const responseText = getBotResponse(text);
+    try {
+      // Llamar al backend de Django conectado a Gemini API
+      const reply = await sendAromaBotMessage(text, nextMessages);
+
       const botMsg = {
         id: Date.now() + "-bot",
         sender: "bot",
-        text: responseText,
+        text: reply || getBotResponse(text),
+        time: getCurrentTime(),
+        showQuickActions: true,
+      };
+
+      setMessages((prev) => [...prev, botMsg]);
+    } catch (err) {
+      console.warn("Fallo en servicio Gemini, usando base de conocimiento local:", err);
+      // Fallback elegante a la base de conocimiento local si hay error de red
+      const fallbackText = getBotResponse(text);
+      const botMsg = {
+        id: Date.now() + "-bot",
+        sender: "bot",
+        text: fallbackText,
         time: getCurrentTime(),
         showQuickActions: true,
       };
       setMessages((prev) => [...prev, botMsg]);
-    }, 450);
+    } finally {
+      setIsTyping(false);
+    }
   };
 
-  const handleQuickAction = (actionId) => {
+  const handleQuickAction = async (actionId) => {
     const selectedAction = QUICK_ACTIONS.find((a) => a.id === actionId);
-    if (!selectedAction) return;
+    if (!selectedAction || isTyping) return;
 
-    const userMsg = {
-      id: Date.now() + "-user",
-      sender: "user",
-      text: selectedAction.label,
-      time: getCurrentTime(),
-    };
-
-    setMessages((prev) => [...prev, userMsg]);
-
-    setTimeout(() => {
-      const responseText =
-        TOPIC_RESPONSES[actionId] || TOPIC_RESPONSES.fallback;
-      const botMsg = {
-        id: Date.now() + "-bot",
-        sender: "bot",
-        text: responseText,
-        time: getCurrentTime(),
-        showQuickActions: true,
-      };
-      setMessages((prev) => [...prev, botMsg]);
-    }, 400);
+    // Enviamos la etiqueta del botón como consulta
+    await handleSendMessage(selectedAction.label);
   };
 
   const handleSubmit = (e) => {
@@ -131,7 +133,7 @@ export default function ChatBot() {
                 <h3>AromaBot</h3>
                 <div className="aromabot-status-row">
                   <span className="aromabot-status-dot" />
-                  <span>Asesor disponible</span>
+                  <span>{isTyping ? "Escribiendo..." : "Asesor disponible"}</span>
                 </div>
               </div>
             </div>
@@ -157,7 +159,10 @@ export default function ChatBot() {
                     <p key={pIdx} style={{ margin: pIdx > 0 ? "8px 0 0 0" : 0 }}>
                       {paragraph.split("\n").map((line, lIdx) => (
                         <span key={lIdx}>
-                          {line.startsWith("• ") || line.startsWith("1. ") || line.startsWith("2. ") || line.startsWith("3. ") ? (
+                          {line.startsWith("• ") ||
+                          line.startsWith("1. ") ||
+                          line.startsWith("2. ") ||
+                          line.startsWith("3. ") ? (
                             <span style={{ display: "block", marginTop: "3px" }}>
                               {renderFormattedText(line)}
                             </span>
@@ -172,9 +177,10 @@ export default function ChatBot() {
                 </div>
                 <span className="aromabot-message-time">{msg.time}</span>
 
-                {/* Accesos rápidos sólo bajo el último mensaje del bot */}
+                {/* Accesos rápidos sólo bajo el último mensaje del bot cuando no esté escribiendo */}
                 {msg.sender === "bot" &&
-                  index === messages.length - 1 && (
+                  index === messages.length - 1 &&
+                  !isTyping && (
                     <div className="aromabot-quick-actions">
                       <span className="aromabot-quick-title">
                         Consultas frecuentes
@@ -186,6 +192,7 @@ export default function ChatBot() {
                             type="button"
                             className="aromabot-quick-btn"
                             onClick={() => handleQuickAction(action.id)}
+                            disabled={isTyping}
                           >
                             {action.label}
                           </button>
@@ -195,6 +202,20 @@ export default function ChatBot() {
                   )}
               </div>
             ))}
+
+            {/* Burbuja animada mientras AromaBot genera la respuesta */}
+            {isTyping && (
+              <div className="aromabot-message-wrapper bot">
+                <div className="aromabot-message-bubble">
+                  <div className="aromabot-typing-indicator" aria-label="AromaBot está escribiendo">
+                    <span />
+                    <span />
+                    <span />
+                  </div>
+                </div>
+              </div>
+            )}
+
             <div ref={messagesEndRef} />
           </div>
 
@@ -205,15 +226,16 @@ export default function ChatBot() {
                 ref={inputRef}
                 type="text"
                 className="aromabot-input"
-                placeholder="Escribe tu consulta olfativa..."
+                placeholder={isTyping ? "AromaBot está respondiendo..." : "Escribe tu consulta olfativa..."}
                 value={inputMessage}
                 onChange={(e) => setInputMessage(e.target.value)}
+                disabled={isTyping}
                 aria-label="Mensaje para AromaBot"
               />
               <button
                 type="submit"
                 className="aromabot-send-btn"
-                disabled={!inputMessage.trim()}
+                disabled={!inputMessage.trim() || isTyping}
                 aria-label="Enviar mensaje"
               >
                 <Send size={15} />
@@ -241,4 +263,3 @@ function renderFormattedText(text) {
     return part;
   });
 }
-
