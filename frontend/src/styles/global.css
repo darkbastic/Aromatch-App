@@ -537,7 +537,22 @@ textarea {
 .hero-cta-group {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.9rem;
+}
+
+@media (max-width: 580px) {
+  .hero-cta-group {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .hero-cta-group .btn {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+  }
 }
 
 .hero-card-showcase {
@@ -2538,6 +2553,18 @@ textarea {
 
   .auth-card {
     padding: 1.75rem 1.25rem;
+  }
+
+  .hero-cta-group {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .hero-cta-group .btn {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
   }
 }
 
